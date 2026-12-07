@@ -25,7 +25,7 @@ import { Chip, HecBadge, SourceBadge, VerificationBadge } from "@/components/ui/
 import { EnglishNote, englishAttrs } from "@/components/ui/InEnglish";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { getUniversity, listFields, listUniversitySlugs, type ProgrammeSummary } from "@/lib/data/public";
-import { formatFeeRange, formatLongDate, stepsFrom } from "@/lib/format";
+import { bulletsFrom, formatFeeRange, formatLongDate, stepsFrom } from "@/lib/format";
 import { contact } from "@/lib/nav";
 import { Link } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/config";
@@ -87,6 +87,8 @@ export default async function UniversityPage({ params }: Props) {
     ),
   ];
   const requirements = u.programmes.filter((p) => p.entryRequirements);
+  const admissionPoints = bulletsFrom(u.admission_requirements);
+  const internationalPoints = bulletsFrom(u.international_exchange);
 
   // Programmes grouped by field, in the order the fields are listed.
   const fieldList = fields ?? [];
@@ -249,6 +251,12 @@ export default async function UniversityPage({ params }: Props) {
           </Accordion>
 
           <Accordion icon={ShieldCheck} title={t("requirements")}>
+            {admissionPoints.length > 0 && (
+              <>
+                <PointList points={admissionPoints} {...englishAttrs(u, "admission_requirements")} />
+                <EnglishNote row={u} fields={["admission_requirements"]} />
+              </>
+            )}
             {requirements.length > 0 ? (
               <ul className="flex flex-col gap-2.5">
                 {requirements.map((p) => (
@@ -256,7 +264,7 @@ export default async function UniversityPage({ params }: Props) {
                 ))}
               </ul>
             ) : (
-              <p className="text-body-s text-muted">{t("noRequirements")}</p>
+              admissionPoints.length === 0 && <p className="text-body-s text-muted">{t("noRequirements")}</p>
             )}
           </Accordion>
 
@@ -334,7 +342,14 @@ export default async function UniversityPage({ params }: Props) {
           </Accordion>
 
           <Accordion icon={Globe} title={t("international")}>
-            <p className="text-body-s text-muted">{t("noInternational")}</p>
+            {internationalPoints.length > 0 ? (
+              <>
+                <PointList points={internationalPoints} {...englishAttrs(u, "international_exchange")} />
+                <EnglishNote row={u} fields={["international_exchange"]} />
+              </>
+            ) : (
+              <p className="text-body-s text-muted">{t("noInternational")}</p>
+            )}
           </Accordion>
 
           <Accordion icon={ExternalLink} title={t("links")}>
@@ -436,6 +451,17 @@ function GroupRow({ name, slug, items }: { name: string; slug: string | null; it
     </Link>
   ) : (
     <div className={classes}>{body}</div>
+  );
+}
+
+/** One bullet per line a researcher wrote, in order. Rendered as text, never as HTML. */
+function PointList({ points, lang, dir }: { points: string[]; lang?: "en"; dir?: "ltr" }) {
+  return (
+    <ul className="list-disc ps-5 text-body-m marker:text-muted" lang={lang} dir={dir}>
+      {points.map((point, i) => (
+        <li key={`${i}-${point}`}>{point}</li>
+      ))}
+    </ul>
   );
 }
 
