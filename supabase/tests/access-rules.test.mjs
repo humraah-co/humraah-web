@@ -880,6 +880,127 @@ check("an Urdu-only change is logged like any other edit", await entryLog(urDraf
   "published",
   "updated",
 ]);
+
+// Admission requirements and International and exchange (20261205000001).
+const urPublished = {
+  ...uni,
+  slug: "urdu-draft",
+  overview_ur: "نیا تعارف، دوبارہ",
+  required_documents_ur: ["شناختی کارڈ", "رزلٹ"],
+  source_url: "https://x.pk",
+};
+const lawProgramme = `jsonb_build_array(jsonb_build_object('field_id', ${fieldId("law")}, 'name', 'LLB', 'entry_test_ur', 'داخلہ ٹیسٹ'))`;
+await saveUni(
+  RES2,
+  urDraft,
+  {
+    ...urPublished,
+    admission_requirements: "FSc with 60%\nDomicile certificate",
+    admission_requirements_ur: "ایف ایس سی 60 فیصد\nڈومیسائل",
+    international_exchange: "Exchange with partner universities",
+    international_exchange_ur: "شراکت دار جامعات کے ساتھ تبادلہ",
+  },
+  lawProgramme,
+);
+check(
+  "a researcher saves admission requirements and international details, in English and Urdu",
+  await as(
+    "anon",
+    null,
+    `select admission_requirements, admission_requirements_ur, international_exchange, international_exchange_ur from universities where slug='urdu-draft'`,
+  ),
+  [
+    {
+      admission_requirements: "FSc with 60%\nDomicile certificate",
+      admission_requirements_ur: "ایف ایس سی 60 فیصد\nڈومیسائل",
+      international_exchange: "Exchange with partner universities",
+      international_exchange_ur: "شراکت دار جامعات کے ساتھ تبادلہ",
+    },
+  ],
+);
+check("saving the new fields is logged like any other edit", (await entryLog(urDraft)).slice(-1), [
+  "updated",
+]);
+await saveUni(
+  ADM2,
+  urDraft,
+  {
+    ...urPublished,
+    admission_requirements: "FSc with 60%\nDomicile certificate",
+    admission_requirements_ur: "ایف ایس سی 60 فیصد\nڈومیسائل",
+    international_exchange: null,
+    international_exchange_ur: null,
+  },
+  lawProgramme,
+);
+check(
+  "an admin saves them too, and clearing one empties it",
+  await as(
+    "anon",
+    null,
+    `select admission_requirements, international_exchange, international_exchange_ur from universities where slug='urdu-draft'`,
+  ),
+  [
+    {
+      admission_requirements: "FSc with 60%\nDomicile certificate",
+      international_exchange: null,
+      international_exchange_ur: null,
+    },
+  ],
+);
+check(
+  "the admin's edit is logged, with the admin as the actor",
+  await as(
+    "authenticated",
+    OWNER,
+    `select action, actor_id from activity_log where entity_id='${urDraft}' order by id desc limit 1`,
+  ),
+  [{ action: "updated", actor_id: ADM2 }],
+);
+const reqDraft = (
+  await saveUni(RES2, null, {
+    ...uni,
+    slug: "requirements-draft",
+    admission_requirements: "Draft requirement",
+    international_exchange: "Draft exchange",
+  })
+)[0]?.id;
+check(
+  "a new entry with the new fields starts as a draft, with them saved",
+  await as(
+    "authenticated",
+    RES2,
+    `select status, admission_requirements, international_exchange from universities where id='${reqDraft}'`,
+  ),
+  [
+    {
+      status: "draft",
+      admission_requirements: "Draft requirement",
+      international_exchange: "Draft exchange",
+    },
+  ],
+);
+check(
+  "anon cannot see a draft's requirements",
+  await as("anon", null, `select admission_requirements from universities where slug='requirements-draft'`),
+  [],
+);
+check(
+  "anon cannot write the new fields directly",
+  typeof (await as(
+    "anon",
+    null,
+    `update universities set international_exchange='x' where slug='urdu-draft' returning id`,
+  )),
+  "string",
+);
+check(
+  "a suspended researcher cannot save the new fields",
+  String(
+    await saveUni(SUS2, urDraft, { ...urPublished, admission_requirements: "x" }, lawProgramme),
+  ).includes("Only team members can edit entries"),
+  true,
+);
 const urSchol = (
   await saveSchol(RES2, null, {
     ...schol,
