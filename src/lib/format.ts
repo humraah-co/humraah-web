@@ -87,6 +87,13 @@ export function stepsFrom(text: string | null) {
     .filter(Boolean);
 }
 
+/**
+ * Bullet points written one per line, as researchers enter them: kept in
+ * order, blank lines dropped, and a typed "-", "•" or "1." at the start
+ * removed (the list draws its own). Plain text only; nothing is parsed as HTML.
+ */
+export const bulletsFrom = (text: string | null) => stepsFrom(text);
+
 /** Points for a checklist: one per line, or one per sentence when the text is a single line. */
 export function pointsFrom(text: string | null) {
   const lines = stepsFrom(text);
