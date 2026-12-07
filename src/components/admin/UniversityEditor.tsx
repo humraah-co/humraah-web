@@ -276,6 +276,24 @@ export function UniversityEditor({
               error={errors.required_documents}
               hint="One per line."
             />
+            <TextArea
+              name="admission_requirements"
+              label="Admission requirements"
+              rows={3}
+              value={values.admission_requirements}
+              onChange={set("admission_requirements")}
+              error={errors.admission_requirements}
+              hint="One requirement per line."
+            />
+            <TextArea
+              name="international_exchange"
+              label="International and exchange"
+              rows={3}
+              value={values.international_exchange}
+              onChange={set("international_exchange")}
+              error={errors.international_exchange}
+              hint="One point per line. Leave empty to show the placeholder."
+            />
             <TextInput
               name="admissions_url"
               label="Admissions page"
