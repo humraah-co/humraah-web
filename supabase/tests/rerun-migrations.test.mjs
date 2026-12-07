@@ -84,6 +84,44 @@ for (const f of repeatable) {
 for (const f of repeatable) await run(f);
 check("running them all in order again restores the final schema", (await snapshot()) === before);
 
+// 3. The university requirements and international columns: present once,
+// and a second run keeps what's already in them.
+const requirementsFile = "20261205000001_university_requirements_international.sql";
+const newColumns = [
+  "admission_requirements",
+  "admission_requirements_ur",
+  "international_exchange",
+  "international_exchange_ur",
+];
+const columnsOf = async () =>
+  (
+    await db.query(
+      `select column_name, data_type from information_schema.columns
+       where table_schema = 'public' and table_name = 'universities' and column_name = any($1) order by 1`,
+      [newColumns],
+    )
+  ).rows;
+check(
+  "universities has the four requirements and international text columns",
+  JSON.stringify(await columnsOf()) ===
+    JSON.stringify(newColumns.map((column_name) => ({ column_name, data_type: "text" }))),
+  JSON.stringify(await columnsOf()),
+);
+await db.exec(`update public.universities set admission_requirements = 'FSc', international_exchange_ur = 'تبادلہ'
+  where slug = (select slug from public.universities order by slug limit 1)`);
+const requirementsError = await run(requirementsFile);
+check(`${requirementsFile} runs again over saved content`, !requirementsError, requirementsError ?? "");
+const kept = (
+  await db.query(
+    `select admission_requirements, international_exchange_ur from public.universities order by slug limit 1`,
+  )
+).rows[0];
+check(
+  "running it again keeps the saved text",
+  kept?.admission_requirements === "FSc" && kept?.international_exchange_ur === "تبادلہ",
+  JSON.stringify(kept),
+);
+
 if (failed) {
   console.error(`${failed} check(s) failed`);
   process.exit(1);
