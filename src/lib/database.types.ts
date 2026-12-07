@@ -70,6 +70,9 @@ export type University = Audited & {
   admissions_window: string | null;
   need_based_aid: boolean | null;
   admission_test: string | null;
+  // One point per line (20261205000001_university_requirements_international.sql).
+  admission_requirements: string | null;
+  international_exchange: string | null;
   // Urdu; null until translated. Most university names stay in English.
   name_ur: string | null;
   campuses_note_ur: string | null;
@@ -79,6 +82,8 @@ export type University = Audited & {
   fee_note_ur: string | null;
   admissions_window_ur: string | null;
   admission_test_ur: string | null;
+  admission_requirements_ur: string | null;
+  international_exchange_ur: string | null;
 };
 
 export type Programme = {
