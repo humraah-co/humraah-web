@@ -375,6 +375,26 @@ export function UniversityEditor({
               error={errors.required_documents_ur}
               hint="One per line."
             />
+            <TextArea
+              urdu
+              name="admission_requirements_ur"
+              label="Admission requirements (Urdu)"
+              rows={3}
+              value={values.admission_requirements_ur}
+              onChange={set("admission_requirements_ur")}
+              error={errors.admission_requirements_ur}
+              hint="One requirement per line, in the same order as the English."
+            />
+            <TextArea
+              urdu
+              name="international_exchange_ur"
+              label="International and exchange (Urdu)"
+              rows={3}
+              value={values.international_exchange_ur}
+              onChange={set("international_exchange_ur")}
+              error={errors.international_exchange_ur}
+              hint="One point per line, in the same order as the English."
+            />
           </UrduSection>
         </>
       )}
