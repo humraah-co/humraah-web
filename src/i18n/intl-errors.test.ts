@@ -315,6 +315,8 @@ const university = (
   admissions_window: null,
   need_based_aid: null,
   admission_test: null,
+  admission_requirements: null,
+  international_exchange: null,
   name_ur: null,
   campuses_note_ur: null,
   overview_ur: null,
@@ -323,6 +325,8 @@ const university = (
   fee_note_ur: null,
   admissions_window_ur: null,
   admission_test_ur: null,
+  admission_requirements_ur: null,
+  international_exchange_ur: null,
   ...extra,
 });
 
