@@ -151,6 +151,8 @@ const UNIVERSITY_URDU = [
   "fee_note",
   "admissions_window",
   "admission_test",
+  "admission_requirements",
+  "international_exchange",
 ] as const;
 /** A university keeps its English name unless it has a well-known Urdu one. */
 const UNIVERSITY_NAMES = ["name"] as const;
