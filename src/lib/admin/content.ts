@@ -177,6 +177,8 @@ export const universityUrduKeys = [
   "fee_note_ur",
   "how_to_apply_ur",
   "required_documents_ur",
+  "admission_requirements_ur",
+  "international_exchange_ur",
 ] as const;
 export const scholarshipUrduKeys = [
   "audience_note_ur",
@@ -213,6 +215,8 @@ export type UniversityValues = UrduOf<typeof universityUrduKeys> & {
   fee_note: string;
   how_to_apply: string;
   required_documents: string;
+  admission_requirements: string;
+  international_exchange: string;
   source_url: string;
   programmes: ProgrammeValues[];
 };
@@ -264,6 +268,8 @@ export const emptyUniversity: UniversityValues = {
   fee_note: "",
   how_to_apply: "",
   required_documents: "",
+  admission_requirements: "",
+  international_exchange: "",
   source_url: "",
   programmes: [],
   ...(Object.fromEntries(universityUrduKeys.map((k) => [k, ""])) as UrduOf<typeof universityUrduKeys>),
@@ -330,6 +336,8 @@ export function universityToValues(
     fee_note: u.fee_note ?? "",
     how_to_apply: u.how_to_apply ?? "",
     required_documents: lines(u.required_documents),
+    admission_requirements: u.admission_requirements ?? "",
+    international_exchange: u.international_exchange ?? "",
     source_url: u.source_url ?? "",
     campuses_note_ur: u.campuses_note_ur ?? "",
     overview_ur: u.overview_ur ?? "",
@@ -338,6 +346,8 @@ export function universityToValues(
     fee_note_ur: u.fee_note_ur ?? "",
     how_to_apply_ur: u.how_to_apply_ur ?? "",
     required_documents_ur: lines(u.required_documents_ur ?? []),
+    admission_requirements_ur: u.admission_requirements_ur ?? "",
+    international_exchange_ur: u.international_exchange_ur ?? "",
     programmes: programmes.map((p) => ({
       key: p.id,
       field_id: p.field_id ?? "",
@@ -422,6 +432,8 @@ export function parseUniversity(raw: unknown): UniversityValues {
     fee_note: str(r.fee_note),
     how_to_apply: str(r.how_to_apply),
     required_documents: str(r.required_documents),
+    admission_requirements: str(r.admission_requirements),
+    international_exchange: str(r.international_exchange),
     source_url: link(r.source_url),
     ...urduFrom(r, universityUrduKeys),
     programmes: programmes.map((p, i) => {
@@ -588,9 +600,13 @@ export function validateUniversity(v: UniversityValues, intent: SaveIntent, stat
     "overview",
     "how_to_apply",
     "required_documents",
+    "admission_requirements",
+    "international_exchange",
     "overview_ur",
     "how_to_apply_ur",
     "required_documents_ur",
+    "admission_requirements_ur",
+    "international_exchange_ur",
   ]);
   programmes.forEach((p, i) => {
     if (!t(p.name)) errors[`programmes.${i}.name`] = "Please enter the programme’s name, or remove this row.";
@@ -653,6 +669,8 @@ export const universityLabels: Record<string, string> = {
   fee_note: "Fee note",
   how_to_apply: "How to apply",
   required_documents: "Documents needed",
+  admission_requirements: "Admission requirements",
+  international_exchange: "International and exchange",
   source_url: "Official source link",
   campuses_note_ur: "Campuses (Urdu)",
   overview_ur: "Overview (Urdu)",
@@ -661,6 +679,8 @@ export const universityLabels: Record<string, string> = {
   fee_note_ur: "Fee note (Urdu)",
   how_to_apply_ur: "How to apply (Urdu)",
   required_documents_ur: "Documents needed (Urdu)",
+  admission_requirements_ur: "Admission requirements (Urdu)",
+  international_exchange_ur: "International and exchange (Urdu)",
 };
 
 export const scholarshipLabels: Record<string, string> = {
@@ -747,6 +767,8 @@ export function universityRow(v: UniversityValues, status: ContentStatus) {
       fee_note: orNull(v.fee_note),
       how_to_apply: orNull(v.how_to_apply),
       required_documents: list(v.required_documents),
+      admission_requirements: orNull(v.admission_requirements),
+      international_exchange: orNull(v.international_exchange),
       source_url: orNull(v.source_url),
       status,
       campuses_note_ur: orNull(v.campuses_note_ur),
@@ -756,6 +778,8 @@ export function universityRow(v: UniversityValues, status: ContentStatus) {
       fee_note_ur: orNull(v.fee_note_ur),
       how_to_apply_ur: orNull(v.how_to_apply_ur),
       required_documents_ur: urduList(v.required_documents_ur),
+      admission_requirements_ur: orNull(v.admission_requirements_ur),
+      international_exchange_ur: orNull(v.international_exchange_ur),
     },
     programmes: v.programmes.map((p) => ({
       field_id: p.field_id || null,
